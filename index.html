@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>數 A 隨身實驗室｜高二理組 Web 雙棲學習平台</title>
+    <!-- 引入 Tailwind CSS 進行響應式 RWD 排版 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts Inter 與 Noto Sans TC -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            overscroll-behavior-y: contain;
+        }
+        /* 自訂滑桿樣式，兼顧電腦滑鼠點擊與手機大拇指拖拉 */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 7px;
+            border-radius: 999px;
+            background: #cbd5e1;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #2563eb;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.45);
+            border: 2.5px solid #ffffff;
+            transition: transform 0.12s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+        }
+        /* 錯題卡 3D 翻轉特效 */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .flip-card-inner {
+            transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+        /* 隱藏捲軸但保留滾動 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row bg-slate-100">
+
+    <!-- ==========================================
+         左側導覽列（電腦與橫向大平板 lg 以上顯示）
+    =========================================== -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 xl:w-72 bg-slate-900 text-white shrink-0 min-h-screen border-r border-slate-800 select-none">
+        <div class="p-6 border-b border-slate-800">
+            <span class="inline-block text-[11px] font-bold tracking-wider uppercase bg-blue-600/30 text-blue-300 border border-blue-500/40 px-2.5 py-0.5 rounded-full">
+                高二理組 ‧ 自主學習專案
+            </span>
+            <h1 class="text-xl font-bold mt-2 tracking-tight text-white flex items-center gap-2">
+                <span>📐</span> 數 A 隨身實驗室
+            </h1>
+            <p class="text-xs text-slate-400 mt-1">Web 跨裝置雙棲互動學習工具</p>
+        </div>
+
+        <!-- 桌面版模組切換選單 -->
+        <nav class="flex-1 p-4 space-y-2">
+            <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider px-3 mb-2">核心學習模組</div>
+
+            <button onclick="switchTab('trig')" id="side-nav-trig" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl text-left transition bg-blue-600 text-white font-bold shadow-lg shadow-blue-900/40">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 12c2.5-6 5.5-6 9 0s6.5 6 9 0M3 12h18" />
+                </svg>
+                <div>
+                    <div class="text-sm">三角函數圖形轉換</div>
+                    <div class="text-[11px] opacity-80 font-normal">週期伸縮與平移步驟拆解</div>
+                </div>
+            </button>
+
+            <button onclick="switchTab('vector')" id="side-nav-vector" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl text-left transition text-slate-300 hover:bg-slate-800/80 hover:text-white font-medium">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H9M17 7V15" />
+                </svg>
+                <div>
+                    <div class="text-sm">平面向量與矩陣變換</div>
+                    <div class="text-[11px] opacity-75 font-normal">正射影拖曳 ‧ 二階線性變換</div>
+                </div>
+            </button>
+
+            <button onclick="switchTab('cards')" id="side-nav-cards" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl text-left transition text-slate-300 hover:bg-slate-800/80 hover:text-white font-medium">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                </svg>
+                <div>
+                    <div class="text-sm">觀念錯題快篩本</div>
+                    <div class="text-[11px] opacity-75 font-normal">圖片壓縮記憶 ‧ JSON 備份</div>
+                </div>
+            </button>
+        </nav>
+
+        <!-- 底部學習小提醒 -->
+        <div class="p-4 m-4 rounded-2xl bg-slate-800/90 border border-slate-700/80 text-xs text-slate-300 space-y-1.5">
+            <div class="font-bold text-amber-400 flex items-center gap-1.5">
+                <span>💡</span> 跨裝置使用小撇步
+            </div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">
+                手機與電腦開啟同一網址皆可流暢操作。若在手機上新增了錯題卡，可透過「匯出 JSON」傳到電腦繼續複習！
+            </p>
+        </div>
+    </aside>
+
+    <!-- ==========================================
+         右側／主畫面區（包含手機頂部 Header 與三大模組內容）
+    =========================================== -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+        <!-- 手機與平板直式頂部標題列 (lg 以下顯示) -->
+        <header class="lg:hidden bg-slate-900 text-white px-4 pt-3.5 pb-3 shadow-md sticky top-0 z-20 flex items-center justify-between">
+            <div>
+                <span class="text-[10px] font-semibold tracking-wider uppercase bg-blue-500/30 text-blue-300 border border-blue-400/30 px-2 py-0.5 rounded-full">高二數 A ‧ Web 雙棲版</span>
+                <h1 class="text-base font-bold mt-0.5 tracking-tight">📐 數 A 隨身實驗室</h1>
+            </div>
+            <div id="mobile-module-badge" class="text-xs bg-slate-800 border border-slate-700 text-blue-300 px-3 py-1 rounded-xl font-semibold">
+                模組 1 / 3
+            </div>
+        </header>
+
+        <!-- 頂部自訂非阻斷通知提示框 (取代原生 alert) -->
+        <div id="toast-box" class="fixed top-4 right-4 z-50 hidden max-w-sm bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-2.5 transition-all">
+            <span id="toast-icon">✅</span>
+            <span id="toast-msg">操作完成</span>
+        </div>
+
+        <!-- 主內容容器：手機預留底部導覽列空間 pb-24，電腦版寬螢幕置中展開 -->
+        <main class="flex-1 p-4 sm:p-6 lg:p-8 pb-24 lg:pb-10 max-w-7xl w-full mx-auto">
+
+            <!-- ==========================================================
+                 模組一：【三角函數圖形轉換】（電腦左右雙欄 / 手機上下單欄）
+            =========================================================== -->
+            <section id="tab-trig" class="space-y-5">
+                <!-- 電腦版模組標題列 -->
+                <div class="hidden lg:flex items-center justify-between border-b border-slate-200 pb-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900">三角函數週期與平移模擬器</h2>
+                        <p class="text-sm text-slate-500 mt-0.5">動態觀察 <span class="font-mono font-semibold text-slate-700">y = A sin(Bx + C) + D</span> 的振幅、頻率伸縮與水平相移陷阱</p>
+                    </div>
+                    <span class="text-xs font-bold bg-blue-100 text-blue-800 px-3 py-1.5 rounded-xl">高二上核心單元</span>
+                </div>
+
+                <!-- RWD 雙欄網格：電腦左 7 右 5，手機單欄 -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+                    <!-- 左欄：直角坐標系畫布 + 關鍵數據儀表板 + 步驟拆解區 -->
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/90">
+                            <!-- 圖例說明 -->
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 mb-3">
+                                <div class="flex items-center gap-4">
+                                    <span class="flex items-center gap-1.5">
+                                        <span class="inline-block w-4 h-0.5 border-t-2 border-dashed border-slate-400"></span>
+                                        基準波 y = <span id="legend-base">sin</span>(x)
+                                    </span>
+                                    <span id="legend-step-wrap" class="hidden items-center gap-1.5 text-purple-600 font-medium">
+                                        <span class="inline-block w-4 h-0.5 border-t-2 border-dotted border-purple-500"></span>
+                                        中間步驟波
+                                    </span>
+                                    <span class="flex items-center gap-1.5 font-bold text-blue-600">
+                                        <span class="inline-block w-4 h-1 bg-blue-600 rounded"></span>
+                                        目標轉換波
+                                    </span>
+                                </div>
+                                <span class="flex items-center gap-1 text-[11px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded-lg border border-amber-200/70">
+                                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500"></span> 橘點：原 x=0 平移後位置
+                                </span>
+                            </div>
+
+                            <!-- 響應式 Canvas 容器 -->
+                            <div class="w-full aspect-[16/10] bg-slate-50 rounded-2xl overflow-hidden border border-slate-200">
+                                <canvas id="trigCanvas" class="w-full h-full block"></canvas>
+                            </div>
+
+                            <!-- 四大指標即時儀表板 -->
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4 text-center">
+                                <div class="bg-slate-50 rounded-2xl p-3 border border-slate-100">
+                                    <div class="text-[11px] text-slate-500">週期 T = 2π / |B|</div>
+                                    <div id="stat-period" class="text-sm font-bold text-slate-800 mt-0.5 font-mono">π</div>
+                                </div>
+                                <div class="bg-emerald-50/60 rounded-2xl p-3 border border-emerald-100">
+                                    <div class="text-[11px] text-emerald-700">最大值 |A| + D</div>
+                                    <div id="stat-max" class="text-sm font-bold text-emerald-700 mt-0.5 font-mono">1.50</div>
+                                </div>
+                                <div class="bg-rose-50/60 rounded-2xl p-3 border border-rose-100">
+                                    <div class="text-[11px] text-rose-700">最小值 -|A| + D</div>
+                                    <div id="stat-min" class="text-sm font-bold text-rose-700 mt-0.5 font-mono">-1.50</div>
+                                </div>
+                                <div class="bg-amber-50/80 rounded-2xl p-3 border border-amber-200/80">
+                                    <div class="text-[11px] text-amber-800 font-semibold">實際水平位移 -C/B</div>
+                                    <div id="stat-shift" class="text-sm font-bold text-amber-900 mt-0.5">左移 π/6</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 破解迷思：「拆解平移與伸縮步驟」互動切換卡 -->
+                        <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/90 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                                    <span>🔍</span> 拆解「先平移 vs 先伸縮」步驟迷思
+                                </h3>
+                                <label class="inline-flex items-center gap-2 text-xs font-semibold text-purple-700 bg-purple-50 px-3 py-1.5 rounded-xl border border-purple-200 cursor-pointer select-none">
+                                    <input id="chk-show-step" type="checkbox" onchange="updateTrig()" class="rounded text-purple-600 focus:ring-0 w-4 h-4">
+                                    <span>在畫布疊加紫色中間步驟波</span>
+                                </label>
+                            </div>
+
+                            <!-- 兩種拆解路線切換按鈕 -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <button id="route-btn-1" onclick="setStepRoute(1)" class="text-left p-3 rounded-2xl border-2 border-blue-600 bg-blue-50/60 transition">
+                                    <div class="text-xs font-bold text-blue-800">路線一：先水平伸縮，再水平平移（最推薦！）</div>
+                                    <div id="route-desc-1" class="text-[11px] text-slate-600 mt-1 leading-relaxed">
+                                        步驟 1：先將 x 伸縮 1/B 倍得 y = sin(Bx)<br>
+                                        步驟 2：再將 x 取代為 (x + C/B)，平移 <strong class="text-blue-700">-C/B</strong>
+                                    </div>
+                                </button>
+                                <button id="route-btn-2" onclick="setStepRoute(2)" class="text-left p-3 rounded-2xl border border-slate-200 hover:bg-slate-50 transition">
+                                    <div class="text-xs font-bold text-slate-700">路線二：先水平平移，再水平伸縮</div>
+                                    <div id="route-desc-2" class="text-[11px] text-slate-500 mt-1 leading-relaxed">
+                                        步驟 1：先平移 -C 得 y = sin(x + C)<br>
+                                        步驟 2：只對 x 伸縮 1/B 倍（注意 C 不會被除！）
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 右欄：深色科技公式對照卡 + A, B, C, D 滑桿控制面板 -->
+                    <div class="lg:col-span-5 space-y-4">
+                        <!-- 函數切換與標準式對照卡 -->
+                        <div class="bg-slate-900 text-white rounded-3xl p-5 shadow-md space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-slate-400">基底三角函數切換</span>
+                                <div class="inline-flex rounded-xl bg-slate-800 p-1 border border-slate-700">
+                                    <button id="btn-sin" onclick="setTrigFunc('sin')" class="px-4 py-1 text-xs font-bold rounded-lg bg-blue-600 text-white shadow transition">sin(x)</button>
+                                    <button id="btn-cos" onclick="setTrigFunc('cos')" class="px-4 py-1 text-xs font-bold rounded-lg text-slate-300 hover:text-white transition">cos(x)</button>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-950/80 rounded-2xl p-3.5 border border-slate-800 space-y-2 font-mono text-sm">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[11px] text-slate-400 font-sans shrink-0">一般展開式：</span>
+                                    <span id="trig-eq-raw" class="font-bold text-blue-300 text-right break-all">y = 1.5 sin(2x + π/3)</span>
+                                </div>
+                                <div class="border-t border-slate-800 pt-2 flex items-center justify-between gap-2">
+                                    <span class="text-[11px] text-amber-300 font-sans font-bold shrink-0">★ 提 B 標準式：</span>
+                                    <span id="trig-eq-std" class="font-bold text-amber-300 text-right break-all">y = 1.5 sin(2(x + π/6))</span>
+                                </div>
+                            </div>
+
+                            <p class="text-xs text-slate-300 bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-2 leading-relaxed">
+                                💡 <strong class="text-amber-300">段考必考口訣：</strong>看到 <span class="font-mono">Bx + C</span> 千萬別直接平移 <span class="font-mono">-C</span>！務必先把係數 <span class="font-mono font-bold text-white">B</span> 提出括號外，真正的水平位移是 <span class="font-mono font-bold text-amber-300">-C / B</span>。
+                            </p>
+                        </div>
+
+                        <!-- 參數滑桿控制區 -->
+                        <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/90 space-y-4">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                                <h3 class="text-sm font-bold text-slate-800">即時調整參數滑桿</h3>
+                                <button onclick="resetTrigParams()" class="text-xs font-bold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-xl transition">
+                                    ↺ 還原基準波
+                                </button>
+                            </div>
+
+                            <!-- A -->
+                            <div>
+                                <div class="flex justify-between text-xs mb-1.5">
+                                    <span class="font-semibold text-slate-700">振幅係數 <strong class="text-blue-600 font-mono text-sm">A</strong>（鉛直伸縮／負號上下翻轉）</span>
+                                    <span id="val-A" class="font-mono font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded-md">1.5</span>
+                                </div>
+                                <input id="slider-A" type="range" min="-3" max="3" step="0.1" value="1.5" class="w-full" oninput="updateTrig()">
+                            </div>
+
+                            <!-- B -->
+                            <div>
+                                <div class="flex justify-between text-xs mb-1.5">
+                                    <span class="font-semibold text-slate-700">頻率參數 <strong class="text-blue-600 font-mono text-sm">B</strong>（水平壓縮 B 倍，週期 2π/|B|）</span>
+                                    <span id="val-B" class="font-mono font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded-md">2.00</span>
+                                </div>
+                                <input id="slider-B" type="range" min="0.5" max="3" step="0.25" value="2.0" class="w-full" oninput="updateTrig()">
+                            </div>
+
+                            <!-- C -->
+                            <div>
+                                <div class="flex justify-between text-xs mb-1.5">
+                                    <span class="font-semibold text-slate-700">相移參數 <strong class="text-blue-600 font-mono text-sm">C</strong>（弧度 -π ~ +π）</span>
+                                    <span id="val-C" class="font-mono font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded-md">+π/3 (1.05)</span>
+                                </div>
+                                <input id="slider-C" type="range" min="-3.1416" max="3.1416" step="0.2618" value="1.0472" class="w-full" oninput="updateTrig()">
+                            </div>
+
+                            <!-- D -->
+                            <div>
+                                <div class="flex justify-between text-xs mb-1.5">
+                                    <span class="font-semibold text-slate-700">鉛直平移 <strong class="text-blue-600 font-mono text-sm">D</strong>（整條波上下移動）</span>
+                                    <span id="val-D" class="font-mono font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded-md">0.00</span>
+                                </div>
+                                <input id="slider-D" type="range" min="-2" max="2" step="0.25" value="0" class="w-full" oninput="updateTrig()">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- ==========================================================
+                 模組二：【平面向量與二階矩陣變換】（Pointer Events 雙棲拖曳）
+            =========================================================== -->
+            <section id="tab-vector" class="hidden space-y-5">
+                <!-- 電腦版標題與子模式切換 -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+                    <div>
+                        <h2 class="text-xl lg:text-2xl font-bold text-slate-900">平面向量與二階矩陣線性變換</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">支援滑鼠游標與手機觸控直接拖曳向量端點，直覺化內積投影與幾何變換</p>
+                    </div>
+                    <!-- 模式 A / 模式 B 切換器 -->
+                    <div class="bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200 inline-grid grid-cols-2 gap-1 shrink-0">
+                        <button id="subbtn-proj" onclick="switchVectorSubMode('proj')" class="px-4 py-2 text-xs font-bold rounded-xl bg-indigo-600 text-white shadow-sm transition">
+                            模式 A：向量與正射影
+                        </button>
+                        <button id="subbtn-matrix" onclick="switchVectorSubMode('matrix')" class="px-4 py-2 text-xs font-bold rounded-xl text-slate-600 hover:bg-slate-100 transition">
+                            模式 B：二階矩陣變換
+                        </button>
+                    </div>
+                </div>
+
+                <!-- RWD 雙欄網格 -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+                    <!-- 左欄：互動方格坐標畫布 + 運算數據列 -->
+                    <div class="lg:col-span-7 bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/90">
+                        <div class="flex items-center justify-between text-xs text-slate-500 mb-3">
+                            <span id="vec-canvas-hint" class="font-medium text-indigo-700 bg-indigo-50 px-3 py-1 rounded-xl border border-indigo-100">
+                                👆 直接用滑鼠或手指在方格紙上拖曳藍色 (u)、綠色 (v) 端點！
+                            </span>
+                        </div>
+
+                        <!-- 正方形高解析互動畫布 (touch-none 防止手機拖曳向量時畫面跟著捲動) -->
+                        <div class="w-full max-w-[460px] aspect-square mx-auto bg-slate-50 rounded-2xl overflow-hidden border border-slate-200 relative">
+                            <canvas id="vectorCanvas" class="w-full h-full block touch-none cursor-grab active:cursor-grabbing"></canvas>
+                        </div>
+
+                        <!-- 模式 A 數據儀表板 -->
+                        <div id="vec-stats-proj" class="grid grid-cols-3 gap-2.5 mt-4 text-center">
+                            <div class="bg-slate-50 rounded-2xl p-3 border border-slate-100">
+                                <div class="text-[11px] text-slate-500">向量內積 u · v</div>
+                                <div id="stat-dot" class="text-sm sm:text-base font-bold text-slate-800 mt-0.5 font-mono">11.00</div>
+                            </div>
+                            <div class="bg-indigo-50/60 rounded-2xl p-3 border border-indigo-100">
+                                <div class="text-[11px] text-indigo-700">兩向量夾角 θ</div>
+                                <div id="stat-angle" class="text-sm sm:text-base font-bold text-indigo-700 mt-0.5 font-mono">42.3°</div>
+                            </div>
+                            <div class="bg-amber-50/80 rounded-2xl p-3 border border-amber-200/70">
+                                <div class="text-[11px] text-amber-800 font-semibold">u 在 v 上正射影長</div>
+                                <div id="stat-proj-len" class="text-sm sm:text-base font-bold text-amber-900 mt-0.5 font-mono">2.67</div>
+                            </div>
+                        </div>
+
+                        <!-- 模式 B 數據儀表板 -->
+                        <div id="vec-stats-matrix" class="hidden grid grid-cols-2 gap-3 mt-4 text-center">
+                            <div class="bg-indigo-50/70 rounded-2xl p-3.5 border border-indigo-100">
+                                <div class="text-xs text-indigo-700">行列式 det(A) = ad - bc</div>
+                                <div id="stat-det" class="text-base font-bold text-indigo-900 mt-0.5 font-mono">1.00</div>
+                            </div>
+                            <div class="bg-emerald-50/80 rounded-2xl p-3.5 border border-emerald-200/70">
+                                <div class="text-xs text-emerald-800 font-semibold">面積放大倍率 |det(A)|</div>
+                                <div id="stat-area-scale" class="text-base font-bold text-emerald-900 mt-0.5">1.00 倍</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 右欄：對應的控制面板與公式解析 -->
+                    <div class="lg:col-span-5 space-y-4">
+
+                        <!-- 模式 A 控制面板：平面向量與正射影 -->
+                        <div id="panel-proj" class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/90 space-y-4">
+                            <h3 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2.5">向量座標與幾何圖層設定</h3>
+
+                            <!-- 幾何輔助線開關 -->
+                            <div class="flex flex-col sm:flex-row lg:flex-col gap-2.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-100 text-xs">
+                                <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                                    <input id="chk-proj" type="checkbox" checked onchange="drawVectorScene()" class="rounded text-amber-600 focus:ring-0 w-4 h-4">
+                                    <span class="font-bold text-amber-800">顯示 u 在 v 上的「正射影向量與垂線」</span>
+                                </label>
+                                <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                                    <input id="chk-sum" type="checkbox" checked onchange="drawVectorScene()" class="rounded text-purple-600 focus:ring-0 w-4 h-4">
+                                    <span class="font-bold text-purple-700">顯示平行四邊形合成向量 (u + v)</span>
+                                </label>
+                            </div>
+
+                            <!-- 向量 u 滑桿 -->
+                            <div class="space-y-2 pt-1">
+                                <div class="flex justify-between items-center text-xs">
+                                    <span class="font-bold text-blue-600 text-sm">● 向量 u = (<span id="lbl-ux">2.0</span>, <span id="lbl-uy">3.0</span>)</span>
+                                    <span id="lbl-ulen" class="text-xs text-slate-500 font-mono bg-slate-100 px-2 py-0.5 rounded-md">|u| = 3.61</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <span class="text-[11px] text-slate-500">x 分量 (-4 ~ 4)</span>
+                                        <input id="slider-ux" type="range" min="-4" max="4" step="0.5" value="2" class="w-full mt-1" oninput="syncVectorFromSliders()">
+                                    </div>
+                                    <div>
+                                        <span class="text-[11px] text-slate-500">y 分量 (-4 ~ 4)</span>
+                                        <input id="slider-uy" type="range" min="-4" max="4" step="0.5" value="3" class="w-full mt-1" oninput="syncVectorFromSliders()">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 向量 v 滑桿 -->
+                            <div class="space-y-2 pt-2 border-t border-slate-100">
+                                <div class="flex justify-between items-center text-xs">
+                                    <span class="font-bold text-emerald-600 text-sm">● 向量 v = (<span id="lbl-vx">4.0</span>, <span id="lbl-vy">1.0</span>)</span>
+                                    <span id="lbl-vlen" class="text-xs text-slate-500 font-mono bg-slate-100 px-2 py-0.5 rounded-md">|v| = 4.12</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <span class="text-[11px] text-slate-500">x 分量 (-4 ~ 4)</span>
+                                        <input id="slider-vx" type="range" min="-4" max="4" step="0.5" value="4" class="w-full mt-1" oninput="syncVectorFromSliders()">
+                                    </div>
+                                    <div>
+                                        <span class="text-[11px] text-slate-500">y 分量 (-4 ~ 4)</span>
+                                        <input id="slider-vy" type="range" min="-4" max="4" step="0.5" value="1" class="w-full mt-1" oninput="syncVectorFromSliders()">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 正射影公式即時計算黑板 -->
+                            <div class="bg-slate-900 text-slate-200 rounded-2xl p-3.5 text-xs space-y-1.5">
+                                <div class="font-bold text-amber-300">📌 正射影公式即時驗算：</div>
+                                <div class="font-mono text-[11px] text-slate-300">
+                                    proj_v(u) = ( (u·v) / |v|² ) · v
+                                </div>
+                                <div id="proj-coord-readout" class="font-mono font-bold text-white pt-0.5">
+                                    正射影向量 = (2.59, 0.65)
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 模式 B 控制面板：二階矩陣線性變換 -->
+                        <div id="panel-matrix" class="hidden bg-white rounded-3xl p-5 shadow-sm border border-slate-200/90 space-y-4">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                                <h3 class="text-sm font-bold text-slate-800">二階方陣 A 與基底變換</h3>
+                                <span class="text-[11px] text-slate-500">虛線：原單位正方形</span>
+                            </div>
+
+                            <!-- 2x2 矩陣輸入區 -->
+                            <div class="flex items-center justify-center gap-3 py-2 bg-slate-50 rounded-2xl border border-slate-200/70">
+                                <span class="text-base font-bold font-mono text-slate-700">A =</span>
+                                <div class="relative flex items-center px-3.5 py-2.5 border-l-2 border-r-2 border-slate-800 rounded-lg bg-white shadow-sm">
+                                    <div class="grid grid-cols-2 gap-2.5 w-40">
+                                        <div>
+                                            <div class="text-[10px] text-center text-blue-600 font-bold mb-0.5">a (e₁.x)</div>
+                                            <input id="mat-a" type="number" step="0.1" value="1" oninput="drawVectorScene()" class="w-full text-center font-mono font-bold text-sm bg-slate-50 border border-slate-300 rounded-xl py-1.5 focus:outline-none focus:border-indigo-500">
+                                        </div>
+                                        <div>
+                                            <div class="text-[10px] text-center text-emerald-600 font-bold mb-0.5">b (e₂.x)</div>
+                                            <input id="mat-b" type="number" step="0.1" value="0.5" oninput="drawVectorScene()" class="w-full text-center font-mono font-bold text-sm bg-slate-50 border border-slate-300 rounded-xl py-1.5 focus:outline-none focus:border-indigo-500">
+                                        </div>
+                                        <div>
+                                            <div class="text-[10px] text-center text-blue-600 font-bold mb-0.5">c (e₁.y)</div>
+                                            <input id="mat-c" type="number" step="0.1" value="0" oninput="drawVectorScene()" class="w-full text-center font-mono font-bold text-sm bg-slate-50 border border-slate-300 rounded-xl py-1.5 focus:outline-none focus:border-indigo-500">
+                                        </div>
+                                        <div>
+                                            <div class="text-[10px] text-center text-emerald-600 font-bold mb-0.5">d (e₂.y)</div>
+                                            <input id="mat-d" type="number" step="0.1" value="1" oninput="drawVectorScene()" class="w-full text-center font-mono font-bold text-sm bg-slate-50 border border-slate-300 rounded-xl py-1.5 focus:outline-none focus:border-indigo-500">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 5 種高二下數 A 經典線性變換快捷按鈕 -->
+                            <div>
+                                <div class="text-xs font-bold text-slate-600 mb-2">套用數 A 課本五大經典線性變換：</div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    <button onclick="applyPresetMatrix(0.71, -0.71, 0.71, 0.71, '逆時針旋轉 45°')" class="text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 py-2.5 px-3 rounded-xl border border-indigo-200/70 transition text-left">
+                                        🔄 逆時針旋轉 45°
+                                    </button>
+                                    <button onclick="applyPresetMatrix(1, 0, 0, -1, '對 x 軸鏡射 (det = -1)')" class="text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-800 py-2.5 px-3 rounded-xl border border-rose-200/70 transition text-left">
+                                        🪞 對 x 軸鏡射 (det=-1)
+                                    </button>
+                                    <button onclick="applyPresetMatrix(0, 1, 1, 0, '對直線 y = x 鏡射')" class="text-xs font-semibold bg-purple-50 hover:bg-purple-100 text-purple-800 py-2.5 px-3 rounded-xl border border-purple-200/70 transition text-left">
+                                        ✨ 對 y = x 直線鏡射
+                                    </button>
+                                    <button onclick="applyPresetMatrix(1, 1.2, 0, 1, '水平推移 (面積不變)')" class="text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-900 py-2.5 px-3 rounded-xl border border-amber-200/70 transition text-left">
+                                        📐 水平推移 (k = 1.2)
+                                    </button>
+                                    <button onclick="applyPresetMatrix(2, 0, 0, 1.5, '水平伸縮 2 倍、鉛直 1.5 倍')" class="sm:col-span-2 text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 py-2.5 px-3 rounded-xl border border-emerald-200/70 transition text-left flex justify-between items-center">
+                                        <span>🔍 伸縮放大（x 放大 2 倍、y 放大 1.5 倍）</span>
+                                        <span class="font-mono text-[11px] bg-white/80 px-2 py-0.5 rounded-md">面積 ×3</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-900 text-slate-200 rounded-2xl p-3.5 text-xs leading-relaxed">
+                                💡 <strong class="text-emerald-300">幾何直覺：</strong>矩陣第一行 <span class="font-mono text-blue-300">(a, c)</span> 就是原基底 <span class="font-mono">e₁(1,0)</span> 變換後的位置；第二行 <span class="font-mono text-emerald-300">(b, d)</span> 則是 <span class="font-mono">e₂(0,1)</span> 變換後的位置。當 <span class="font-mono text-rose-300">det(A) &lt; 0</span> 時代表圖形發生了<strong>翻轉（鏡射）</strong>！
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- ==========================================================
+                 模組三：【觀念錯題快篩本（跨裝置圖片壓縮 + JSON 備份版）】
+            =========================================================== -->
+            <section id="tab-cards" class="hidden space-y-5">
+                <!-- 頂部工具列：標題 + 跨裝置匯出/匯入 JSON + 新增按鈕 -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+                    <div>
+                        <h2 class="text-xl lg:text-2xl font-bold text-slate-900">數 A 觀念錯題快篩本</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">支援上傳題目照片（自動輕量化壓縮）、點擊翻面抽考與跨裝置 JSON 檔案備份</p>
+                    </div>
+
+                    <!-- 跨裝置備份與新增操作按鈕組 -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="exportCardsJSON()" class="text-xs font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5">
+                            <span>⬇️</span> 匯出 JSON 備份
+                        </button>
+                        <label class="text-xs font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                            <span>⬆️</span> 匯入 JSON 備份
+                            <input type="file" accept=".json,application/json" class="hidden" onchange="importCardsJSON(event)">
+                        </label>
+                        <button onclick="toggleAddForm()" class="text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl shadow-sm transition flex items-center gap-1">
+                            <span>＋</span> 新增錯題卡
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 狀態篩選與單元標籤篩選列 -->
+                <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <!-- 複習狀態切換 -->
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                        <button onclick="setStatusFilter('all')" id="filter-all" class="px-3.5 py-1.5 text-xs font-bold rounded-xl bg-slate-900 text-white shrink-0 transition">
+                            全部 (<span id="count-all">0</span>)
+                        </button>
+                        <button onclick="setStatusFilter('review')" id="filter-review" class="px-3.5 py-1.5 text-xs font-bold rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0 transition">
+                            待複習 🔄 (<span id="count-review">0</span>)
+                        </button>
+                        <button onclick="setStatusFilter('mastered')" id="filter-mastered" class="px-3.5 py-1.5 text-xs font-bold rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0 transition">
+                            已搞懂 ✅ (<span id="count-mastered">0</span>)
+                        </button>
+                    </div>
+
+                    <!-- 單元標籤下拉快篩 -->
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-semibold text-slate-500 shrink-0">標籤篩選：</span>
+                        <select id="tag-filter-select" onchange="renderCards()" class="text-xs font-bold bg-slate-50 border border-slate-200 text-slate-700 rounded-xl px-3 py-1.5 focus:outline-none focus:border-blue-500 w-full sm:w-auto">
+                            <option value="ALL">全部數 A 標籤</option>
+                            <option value="#三角函數">#三角函數</option>
+                            <option value="#平面向量">#平面向量</option>
+                            <option value="#空間向量">#空間向量</option>
+                            <option value="#矩陣變換">#矩陣變換</option>
+                            <option value="#計算粗心">#計算粗心</option>
+                            <option value="#觀念卡關">#觀念卡關</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 新增錯題收合表單（含 Canvas 前端圖片壓縮預覽） -->
+                <form id="add-card-form" onsubmit="handleAddCard(event)" class="hidden bg-white rounded-3xl p-5 shadow-md border-2 border-blue-500/30 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h3 class="text-sm font-bold text-blue-700">✏️ 建立數 A 專屬錯題卡（自動壓縮相片並儲存於瀏覽器）</h3>
+                        <button type="button" onclick="toggleAddForm()" class="text-xs font-semibold text-slate-400 hover:text-slate-700 px-2 py-1">✕ 關閉</button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">1. 選擇單元或錯因標籤</label>
+                                <select id="input-tag" class="w-full text-xs font-semibold border border-slate-300 rounded-xl px-3 py-2.5 bg-slate-50 focus:outline-none focus:border-blue-500">
+                                    <option value="#三角函數">#三角函數</option>
+                                    <option value="#平面向量">#平面向量</option>
+                                    <option value="#空間向量">#空間向量</option>
+                                    <option value="#矩陣變換">#矩陣變換</option>
+                                    <option value="#計算粗心">#計算粗心</option>
+                                    <option value="#觀念卡關">#觀念卡關</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">2. 題目摘要／觀念提問（顯示於卡片正面）</label>
+                                <textarea id="input-question" required rows="3" placeholder="例：已知平面上兩向量 |u|=2, |v|=3，求內積 u·v 最大值時滿足什麼幾何條件？" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-500"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">3. 上傳題目截圖或手寫算式照片（選填，自動壓縮省空間）</label>
+                                <div class="flex items-center gap-3">
+                                    <label class="flex-1 flex items-center justify-center gap-2 border-2 border-dashed border-slate-300 hover:border-blue-400 bg-slate-50 rounded-xl py-2.5 px-3 cursor-pointer transition text-xs font-semibold text-slate-600">
+                                        <span>📷 拍照或選擇題目圖片</span>
+                                        <input id="input-image" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                                    </label>
+                                    <button type="button" id="btn-clear-img" onclick="clearImagePreview()" class="hidden text-xs text-rose-600 font-bold px-2.5 py-2 bg-rose-50 rounded-xl">移除圖片</button>
+                                </div>
+                                <!-- 壓縮後圖片預覽縮圖 -->
+                                <div id="img-preview-wrap" class="hidden mt-2 relative bg-slate-100 rounded-xl p-2 border border-slate-200 flex items-center gap-3">
+                                    <img id="img-preview" src="" alt="題目預覽" class="h-16 w-24 object-cover rounded-lg border border-slate-300 bg-white">
+                                    <div id="img-size-info" class="text-[11px] text-emerald-700 font-medium">已自動壓縮完成</div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">4. 一句話避坑心得／詳解關鍵（翻到背面才顯示）</label>
+                                <textarea id="input-tip" required rows="3" placeholder="例：夾角 0° 同向平行時有最大值 +6！注意若問最小值則是 180° 反向平行 (-6)，千萬別背反！" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-500"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end pt-1">
+                        <button type="submit" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-6 py-2.5 rounded-xl shadow transition">
+                            💾 儲存這張錯題卡
+                        </button>
+                    </div>
+                </form>
+
+                <!-- 抽卡操作小提示 -->
+                <div class="text-xs text-slate-500 flex items-center justify-between px-1">
+                    <span>👆 點擊任一卡片即可<strong>「3D 翻面」</strong>對答案與查看避坑筆記</span>
+                </div>
+
+                <!-- 錯題卡片響應式網格：手機單欄、平板雙欄、大螢幕三欄 -->
+                <div id="cards-container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ==========================================
+         底部固定導覽列（手機與直式平板 lg 以下顯示）
+    =========================================== -->
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-2 flex justify-around items-center z-30 shadow-lg">
+        <button onclick="switchTab('trig')" id="mob-nav-trig" class="flex flex-col items-center justify-center w-1/3 py-1 rounded-xl text-blue-600 font-bold transition">
+            <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 12c2.5-6 5.5-6 9 0s6.5 6 9 0M3 12h18" />
+            </svg>
+            <span class="text-[11px]">三角函數圖形</span>
+        </button>
+
+        <button onclick="switchTab('vector')" id="mob-nav-vector" class="flex flex-col items-center justify-center w-1/3 py-1 rounded-xl text-slate-400 font-medium hover:text-slate-600 transition">
+            <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H9M17 7V15" />
+            </svg>
+            <span class="text-[11px]">向量與矩陣</span>
+        </button>
+
+        <button onclick="switchTab('cards')" id="mob-nav-cards" class="flex flex-col items-center justify-center w-1/3 py-1 rounded-xl text-slate-400 font-medium hover:text-slate-600 transition">
+            <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+            </svg>
+            <span class="text-[11px]">錯題快篩本</span>
+        </button>
+    </nav>
+
+
+    <!-- ==========================================
+         JavaScript 核心互動與數學運算邏輯（含詳細繁體中文教學註解）
+    =========================================== -->
+    <script>
+        /* --------------------------------------------------
+         * 0. 輕量級通知訊息框（取代 alert()，確保跨裝置體驗流暢）
+         * -------------------------------------------------- */
+        let toastTimer = null;
+        function showToast(message, icon = '✅') {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-msg').textContent = message;
+            document.getElementById('toast-icon').textContent = icon;
+            box.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('hidden');
+            }, 3000);
+        }
+
+        /* --------------------------------------------------
+         * 1. 全域分頁切換（同步更新電腦左側選單與手機底部導覽列）
+         * -------------------------------------------------- */
+        let currentTab = 'trig';
+
+        function switchTab(tabName) {
+            currentTab = tabName;
+            const tabs = ['trig', 'vector', 'cards'];
+            const badgeMap = {
+                trig: '模組 1/3 ‧ 三角函數',
+                vector: '模組 2/3 ‧ 向量與矩陣',
+                cards: '模組 3/3 ‧ 錯題快篩'
+            };
+
+            tabs.forEach(t => {
+                const isActive = (t === tabName);
+                document.getElementById(`tab-${t}`).classList.toggle('hidden', !isActive);
+
+                // 更新手機底部導覽樣式
+                const mobBtn = document.getElementById(`mob-nav-${t}`);
+                mobBtn.className = isActive
+                    ? 'flex flex-col items-center justify-center w-1/3 py-1 rounded-xl text-blue-600 font-bold transition'
+                    : 'flex flex-col items-center justify-center w-1/3 py-1 rounded-xl text-slate-400 font-medium hover:text-slate-600 transition';
+
+                // 更新電腦左側邊欄樣式
+                const sideBtn = document.getElementById(`side-nav-${t}`);
+                sideBtn.className = isActive
+                    ? 'w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl text-left transition bg-blue-600 text-white font-bold shadow-lg shadow-blue-900/40'
+                    : 'w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl text-left transition text-slate-300 hover:bg-slate-800/80 hover:text-white font-medium';
+            });
+
+            document.getElementById('mobile-module-badge').textContent = badgeMap[tabName];
+
+            // 切換分頁後重新計算 Canvas 響應式長寬並重繪
+            if (tabName === 'trig') {
+                requestAnimationFrame(updateTrig);
+            } else if (tabName === 'vector') {
+                requestAnimationFrame(drawVectorScene);
+            } else if (tabName === 'cards') {
+                renderCards();
+            }
+        }
+
+
+        /* ==================================================
+         * 2. 模組一：【三角函數圖形轉換與平移伸縮步驟拆解】
+         *    展開式：y = A * sin(B * x + C) + D
+         *    標準式：y = A * sin(B * (x + C/B)) + D
+         * ================================================== */
+        let trigFuncType = 'sin';
+        let stepRoute = 1; // 1: 先伸縮再平移 y=sin(Bx) | 2: 先平移再伸縮 y=sin(x+C)
+
+        function setTrigFunc(type) {
+            trigFuncType = type;
+            document.getElementById('btn-sin').className = type === 'sin'
+                ? 'px-4 py-1 text-xs font-bold rounded-lg bg-blue-600 text-white shadow transition'
+                : 'px-4 py-1 text-xs font-bold rounded-lg text-slate-300 hover:text-white transition';
+            document.getElementById('btn-cos').className = type === 'cos'
+                ? 'px-4 py-1 text-xs font-bold rounded-lg bg-blue-600 text-white shadow transition'
+                : 'px-4 py-1 text-xs font-bold rounded-lg text-slate-300 hover:text-white transition';
+            document.getElementById('legend-base').textContent = type;
+            updateTrig();
+        }
+
+        function setStepRoute(routeNum) {
+            stepRoute = routeNum;
+            document.getElementById('route-btn-1').className = routeNum === 1
+                ? 'text-left p-3 rounded-2xl border-2 border-blue-600 bg-blue-50/60 transition'
+                : 'text-left p-3 rounded-2xl border border-slate-200 hover:bg-slate-50 transition';
+            document.getElementById('route-btn-2').className = routeNum === 2
+                ? 'text-left p-3 rounded-2xl border-2 border-blue-600 bg-blue-50/60 transition'
+                : 'text-left p-3 rounded-2xl border border-slate-200 hover:bg-slate-50 transition';
+
+            // 點擊路線時自動幫學生打開中間步驟波顯示，方便立即觀察
+            document.getElementById('chk-show-step').checked = true;
+            updateTrig();
+        }
+
+        function resetTrigParams() {
+            document.getElementById('slider-A').value = 1;
+            document.getElementById('slider-B').value = 1;
+            document.getElementById('slider-C').value = 0;
+            document.getElementById('slider-D').value = 0;
+            updateTrig();
+        }
+
+        // 將弧度數值美化為高中常見的 π 分數格式（如 +π/3, -π/6）
+        function formatPi(rad) {
+            if (Math.abs(rad) < 0.03) return '0';
+            const ratio = rad / Math.PI;
+            const sign = ratio > 0 ? '+' : '-';
+            const absR = Math.abs(ratio);
+
+            const fractions = [
+                { val: 1/12, str: 'π/12' }, { val: 1/8, str: 'π/8' },
+                { val: 1/6, str: 'π/6' },   { val: 1/4, str: 'π/4' },
+                { val: 1/3, str: 'π/3' },   { val: 5/12, str: '5π/12' },
+                { val: 1/2, str: 'π/2' },   { val: 2/3, str: '2π/3' },
+                { val: 3/4, str: '3π/4' },   { val: 5/6, str: '5π/6' },
+                { val: 1, str: 'π' }
+            ];
+            for (const f of fractions) {
+                if (Math.abs(absR - f.val) < 0.025) return `${sign}${f.str}`;
+            }
+            return `${sign}${Math.abs(rad).toFixed(2)}`;
+        }
+
+        function updateTrig() {
+            const A = parseFloat(document.getElementById('slider-A').value);
+            const B = parseFloat(document.getElementById('slider-B').value);
+            const C = parseFloat(document.getElementById('slider-C').value);
+            const D = parseFloat(document.getElementById('slider-D').value);
+            const showStep = document.getElementById('chk-show-step').checked;
+
+            // 更新圖例顯示
+            const stepLegend = document.getElementById('legend-step-wrap');
+            stepLegend.classList.toggle('hidden', !showStep);
+            stepLegend.classList.toggle('flex', showStep);
+
+            // 更新滑桿旁文字
+            document.getElementById('val-A').textContent = A.toFixed(1);
+            document.getElementById('val-B').textContent = B.toFixed(2);
+            document.getElementById('val-C').textContent = `${formatPi(C)} (${C.toFixed(2)})`;
+            document.getElementById('val-D').textContent = D.toFixed(2);
+
+            // 計算實際水平平移量 -C/B
+            const shiftVal = -C / B;
+            const cStr = Math.abs(C) < 0.03 ? '' : ` ${formatPi(C)}`;
+            const cbStr = Math.abs(C / B) < 0.03 ? '' : ` ${formatPi(C / B)}`;
+            const dStr = Math.abs(D) < 0.01 ? '' : (D > 0 ? ` + ${D.toFixed(2)}` : ` - ${Math.abs(D).toFixed(2)}`);
+
+            // 更新展開式與提 B 標準式
+            document.getElementById('trig-eq-raw').textContent = `y = ${A.toFixed(1)} ${trigFuncType}(${B}x${cStr})${dStr}`;
+            document.getElementById('trig-eq-std').textContent = `y = ${A.toFixed(1)} ${trigFuncType}(${B}(x${cbStr}))${dStr}`;
+
+            // 更新週期、最大最小值、實際平移描述
+            const periodRatio = 2 / Math.abs(B);
+            document.getElementById('stat-period').textContent = Math.abs(periodRatio - Math.round(periodRatio)) < 0.01
+                ? (Math.round(periodRatio) === 1 ? 'π' : `${Math.round(periodRatio)}π`)
+                : `${periodRatio.toFixed(2)}π`;
+
+            document.getElementById('stat-max').textContent = (Math.abs(A) + D).toFixed(2);
+            document.getElementById('stat-min').textContent = (-Math.abs(A) + D).toFixed(2);
+
+            let shiftText = '無水平位移';
+            if (Math.abs(shiftVal) >= 0.03) {
+                const dir = shiftVal > 0 ? '右移' : '左移';
+                shiftText = `${dir} ${formatPi(Math.abs(shiftVal)).replace('+', '')}`;
+            }
+            document.getElementById('stat-shift').textContent = shiftText;
+
+            // 動態更新下方兩條步驟拆解路線的具體數值說明
+            const rawShiftText = Math.abs(C) < 0.03 ? '不平移' : `${C < 0 ? '右移' : '左移'} ${formatPi(Math.abs(C)).replace('+', '')}`;
+            document.getElementById('route-desc-1').innerHTML =
+                `紫虛線（步驟 1）：先水平伸縮 1/${B} 倍 → <span class="font-mono">y = ${trigFuncType}(${B}x)</span><br>` +
+                `藍實線（步驟 2）：再將圖形<strong>${shiftText}</strong>（振幅 ${A.toFixed(1)}）`;
+            document.getElementById('route-desc-2').innerHTML =
+                `紫虛線（步驟 1）：先<strong>${rawShiftText}</strong> → <span class="font-mono">y = ${trigFuncType}(x${cStr})</span><br>` +
+                `藍實線（步驟 2）：再把所有點的 x 座標壓縮 1/${B} 倍（原位移也被壓成 1/${B}！）`;
+
+            drawTrigCanvas(A, B, C, D, showStep);
+        }
+
+        function drawTrigCanvas(A, B, C, D, showStep) {
+            const canvas = document.getElementById('trigCanvas');
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            if (rect.width === 0) return;
+
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+
+            const W = rect.width;
+            const H = rect.height;
+            ctx.clearRect(0, 0, W, H);
+
+            const xMin = -1.2 * Math.PI;
+            const xMax = 2.2 * Math.PI;
+            const yMin = -4.2;
+            const yMax = 4.2;
+
+            const toPxX = (x) => ((x - xMin) / (xMax - xMin)) * W;
+            const toPxY = (y) => H - ((y - yMin) / (yMax - yMin)) * H;
+
+            // 1. 繪製背景網格線
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+            for (let y = -4; y <= 4; y++) {
+                ctx.beginPath();
+                ctx.moveTo(0, toPxY(y));
+                ctx.lineTo(W, toPxY(y));
+                ctx.stroke();
+            }
+            const piTicks = [
+                { val: -Math.PI, label: '-π' },
+                { val: -Math.PI / 2, label: '-π/2' },
+                { val: 0, label: '0' },
+                { val: Math.PI / 2, label: 'π/2' },
+                { val: Math.PI, label: 'π' },
+                { val: 1.5 * Math.PI, label: '3π/2' },
+                { val: 2 * Math.PI, label: '2π' }
+            ];
+            piTicks.forEach(t => {
+                ctx.beginPath();
+                ctx.moveTo(toPxX(t.val), 0);
+                ctx.lineTo(toPxX(t.val), H);
+                ctx.stroke();
+            });
+
+            // 2. 繪製直角坐標軸
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(0, toPxY(0)); ctx.lineTo(W, toPxY(0));
+            ctx.moveTo(toPxX(0), 0); ctx.lineTo(toPxX(0), H);
+            ctx.stroke();
+
+            // 刻度文字
+            ctx.fillStyle = '#64748b';
+            ctx.font = '11px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            piTicks.forEach(t => {
+                if (t.val !== 0) ctx.fillText(t.label, toPxX(t.val), toPxY(0) + 14);
+            });
+            ctx.textAlign = 'right';
+            [-3, -2, -1, 1, 2, 3].forEach(y => {
+                ctx.fillText(y.toString(), toPxX(0) - 6, toPxY(y) + 4);
+            });
+
+            const mathFn = trigFuncType === 'sin' ? Math.sin : Math.cos;
+
+            // 3. 繪製淺灰色基準波 y = sin(x) 或 cos(x)
+            ctx.save();
+            ctx.setLineDash([6, 5]);
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            for (let px = 0; px <= W; px += 2) {
+                const x = xMin + (px / W) * (xMax - xMin);
+                const y = mathFn(x);
+                if (px === 0) ctx.moveTo(px, toPxY(y));
+                else ctx.lineTo(px, toPxY(y));
+            }
+            ctx.stroke();
+            ctx.restore();
+
+            // 4. 若開啟「步驟拆解」，繪製紫色中間步驟波
+            if (showStep) {
+                ctx.save();
+                ctx.setLineDash([3, 3]);
+                ctx.strokeStyle = '#9333ea';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                for (let px = 0; px <= W; px += 2) {
+                    const x = xMin + (px / W) * (xMax - xMin);
+                    // 路線 1 中間波：先伸縮 y = fn(Bx) ； 路線 2 中間波：先平移 y = fn(x + C)
+                    const y = (stepRoute === 1) ? mathFn(B * x) : mathFn(x + C);
+                    if (px === 0) ctx.moveTo(px, toPxY(y));
+                    else ctx.lineTo(px, toPxY(y));
+                }
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 5. 繪製亮藍色目標波 y = A * fn(Bx + C) + D
+            ctx.strokeStyle = '#2563eb';
+            ctx.lineWidth = 2.8;
+            ctx.beginPath();
+            for (let px = 0; px <= W; px += 1.5) {
+                const x = xMin + (px / W) * (xMax - xMin);
+                const y = A * mathFn(B * x + C) + D;
+                if (px === 0) ctx.moveTo(px, toPxY(y));
+                else ctx.lineTo(px, toPxY(y));
+            }
+            ctx.stroke();
+
+            // 6. 繪製橘色追蹤點（標出原本相位 0 的起點平移到 x = -C/B 的位置與水平位移箭頭）
+            const shiftedX = -C / B;
+            if (shiftedX >= xMin && shiftedX <= xMax) {
+                const startY = A * mathFn(0) + D;
+                if (Math.abs(shiftedX) > 0.05) {
+                    ctx.save();
+                    ctx.strokeStyle = '#f59e0b';
+                    ctx.lineWidth = 1.8;
+                    ctx.beginPath();
+                    ctx.moveTo(toPxX(0), toPxY(startY));
+                    ctx.lineTo(toPxX(shiftedX), toPxY(startY));
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                ctx.fillStyle = '#f59e0b';
+                ctx.beginPath();
+                ctx.arc(toPxX(shiftedX), toPxY(startY), 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+        }
+
+
+        /* ==================================================
+         * 3. 模組二：【平面向量正射影 ＆ 二階矩陣線性變換】
+         *    採用統一 Pointer Events 支援電腦滑鼠與手機觸控拖曳
+         * ================================================== */
+        let vectorSubMode = 'proj';
+        let vecU = { x: 2, y: 3 };
+        let vecV = { x: 4, y: 1 };
+        let draggingTarget = null;
+
+        function switchVectorSubMode(mode) {
+            vectorSubMode = mode;
+            const isProj = (mode === 'proj');
+
+            document.getElementById('subbtn-proj').className = isProj
+                ? 'px-4 py-2 text-xs font-bold rounded-xl bg-indigo-600 text-white shadow-sm transition'
+                : 'px-4 py-2 text-xs font-bold rounded-xl text-slate-600 hover:bg-slate-100 transition';
+            document.getElementById('subbtn-matrix').className = !isProj
+                ? 'px-4 py-2 text-xs font-bold rounded-xl bg-indigo-600 text-white shadow-sm transition'
+                : 'px-4 py-2 text-xs font-bold rounded-xl text-slate-600 hover:bg-slate-100 transition';
+
+            document.getElementById('panel-proj').classList.toggle('hidden', !isProj);
+            document.getElementById('vec-stats-proj').classList.toggle('hidden', !isProj);
+            document.getElementById('panel-matrix').classList.toggle('hidden', isProj);
+            document.getElementById('vec-stats-matrix').classList.toggle('hidden', isProj);
+
+            document.getElementById('vec-canvas-hint').textContent = isProj
+                ? '👆 直接用滑鼠或手指在方格紙上拖曳藍色 (u)、綠色 (v) 端點！'
+                : '📐 觀察原單位正方形（虛線）與基底 e₁(藍)、e₂(綠) 經矩陣變換後的幾何結果';
+
+            drawVectorScene();
+        }
+
+        function syncVectorFromSliders() {
+            vecU.x = parseFloat(document.getElementById('slider-ux').value);
+            vecU.y = parseFloat(document.getElementById('slider-uy').value);
+            vecV.x = parseFloat(document.getElementById('slider-vx').value);
+            vecV.y = parseFloat(document.getElementById('slider-vy').value);
+            drawVectorScene();
+        }
+
+        function applyPresetMatrix(a, b, c, d, label) {
+            document.getElementById('mat-a').value = a;
+            document.getElementById('mat-b').value = b;
+            document.getElementById('mat-c').value = c;
+            document.getElementById('mat-d').value = d;
+            drawVectorScene();
+            showToast(`已套用：${label}`, '📐');
+        }
+
+        function drawArrow(ctx, x1, y1, x2, y2, color, width = 2.6, dashed = false) {
+            const len = Math.hypot(x2 - x1, y2 - y1);
+            if (len < 2) return;
+            const headLen = 10;
+            const angle = Math.atan2(y2 - y1, x2 - x1);
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = width;
+            if (dashed) ctx.setLineDash([5, 4]);
+
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawVectorScene() {
+            const canvas = document.getElementById('vectorCanvas');
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            if (rect.width === 0) return;
+
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+
+            const W = rect.width;
+            const H = rect.height;
+            ctx.clearRect(0, 0, W, H);
+
+            const range = 5;
+            const toX = (x) => ((x + range) / (2 * range)) * W;
+            const toY = (y) => H - ((y + range) / (2 * range)) * H;
+
+            // 方格紙網格
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+            for (let i = -range; i <= range; i++) {
+                ctx.beginPath();
+                ctx.moveTo(toX(i), 0); ctx.lineTo(toX(i), H);
+                ctx.moveTo(0, toY(i)); ctx.lineTo(W, toY(i));
+                ctx.stroke();
+            }
+
+            // 主坐標軸
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(0, toY(0)); ctx.lineTo(W, toY(0));
+            ctx.moveTo(toX(0), 0); ctx.lineTo(toX(0), H);
+            ctx.stroke();
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '11px Inter, sans-serif';
+            [-4, -2, 2, 4].forEach(n => {
+                ctx.fillText(n, toX(n) - 4, toY(0) + 14);
+                ctx.fillText(n, toX(0) + 6, toY(n) + 4);
+            });
+
+            const ox = toX(0), oy = toY(0);
+
+            if (vectorSubMode === 'proj') {
+                document.getElementById('lbl-ux').textContent = vecU.x.toFixed(1);
+                document.getElementById('lbl-uy').textContent = vecU.y.toFixed(1);
+                document.getElementById('lbl-vx').textContent = vecV.x.toFixed(1);
+                document.getElementById('lbl-vy').textContent = vecV.y.toFixed(1);
+
+                const uLen = Math.hypot(vecU.x, vecU.y);
+                const vLen = Math.hypot(vecV.x, vecV.y);
+                document.getElementById('lbl-ulen').textContent = `|u| = ${uLen.toFixed(2)}`;
+                document.getElementById('lbl-vlen').textContent = `|v| = ${vLen.toFixed(2)}`;
+
+                const dot = vecU.x * vecV.x + vecU.y * vecV.y;
+                document.getElementById('stat-dot').textContent = dot.toFixed(2);
+
+                if (uLen > 0.001 && vLen > 0.001) {
+                    const cosTheta = Math.max(-1, Math.min(1, dot / (uLen * vLen)));
+                    const angleDeg = (Math.acos(cosTheta) * 180) / Math.PI;
+                    document.getElementById('stat-angle').textContent = `${angleDeg.toFixed(1)}°`;
+                    document.getElementById('stat-proj-len').textContent = (Math.abs(dot) / vLen).toFixed(2);
+                } else {
+                    document.getElementById('stat-angle').textContent = '--';
+                    document.getElementById('stat-proj-len').textContent = '0.00';
+                }
+
+                // 平行四邊形合成向量 u + v
+                if (document.getElementById('chk-sum').checked) {
+                    const sumX = vecU.x + vecV.x;
+                    const sumY = vecU.y + vecV.y;
+                    ctx.save();
+                    ctx.fillStyle = 'rgba(147, 51, 234, 0.08)';
+                    ctx.beginPath();
+                    ctx.moveTo(ox, oy);
+                    ctx.lineTo(toX(vecU.x), toY(vecU.y));
+                    ctx.lineTo(toX(sumX), toY(sumY));
+                    ctx.lineTo(toX(vecV.x), toY(vecV.y));
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.setLineDash([4, 4]);
+                    ctx.strokeStyle = '#a855f7';
+                    ctx.lineWidth = 1.3;
+                    ctx.beginPath();
+                    ctx.moveTo(toX(vecU.x), toY(vecU.y));
+                    ctx.lineTo(toX(sumX), toY(sumY));
+                    ctx.lineTo(toX(vecV.x), toY(vecV.y));
+                    ctx.stroke();
+                    ctx.restore();
+
+                    drawArrow(ctx, ox, oy, toX(sumX), toY(sumY), '#9333ea', 2.2, true);
+                    ctx.fillStyle = '#7e22ce';
+                    ctx.font = 'bold 12px Inter';
+                    ctx.fillText('u+v', toX(sumX) + 6, toY(sumY) - 6);
+                }
+
+                // 繪製向量 v (綠) 與 u (藍)
+                drawArrow(ctx, ox, oy, toX(vecV.x), toY(vecV.y), '#10b981', 3);
+                drawArrow(ctx, ox, oy, toX(vecU.x), toY(vecU.y), '#2563eb', 3);
+
+                // 繪製 u 在 v 上的正射影與垂直投影虛線
+                if (vLen > 0.01) {
+                    const scale = dot / (vLen * vLen);
+                    const projX = scale * vecV.x;
+                    const projY = scale * vecV.y;
+                    document.getElementById('proj-coord-readout').textContent =
+                        `正射影向量 = (${projX.toFixed(2)}, ${projY.toFixed(2)})`;
+
+                    if (document.getElementById('chk-proj').checked) {
+                        // 若為鈍角（反方向射影），補畫 v 的反向延伸細虛線以利觀察垂足
+                        if (scale < 0 || scale > 1) {
+                            ctx.save();
+                            ctx.setLineDash([2, 4]);
+                            ctx.strokeStyle = '#6ee7b7';
+                            ctx.lineWidth = 1.5;
+                            ctx.beginPath();
+                            ctx.moveTo(ox, oy);
+                            ctx.lineTo(toX(projX), toY(projY));
+                            ctx.stroke();
+                            ctx.restore();
+                        }
+
+                        // 垂直投射線
+                        ctx.save();
+                        ctx.setLineDash([4, 3]);
+                        ctx.strokeStyle = '#d97706';
+                        ctx.lineWidth = 1.8;
+                        ctx.beginPath();
+                        ctx.moveTo(toX(vecU.x), toY(vecU.y));
+                        ctx.lineTo(toX(projX), toY(projY));
+                        ctx.stroke();
+                        ctx.restore();
+
+                        // 正射影向量箭頭
+                        drawArrow(ctx, ox, oy, toX(projX), toY(projY), '#f59e0b', 3.4);
+                    }
+                } else {
+                    document.getElementById('proj-coord-readout').textContent = '向量 v 長度為 0，無法定義正射影';
+                }
+
+                // 繪製可拖曳控制點圓圈
+                [
+                    { vec: vecU, color: '#2563eb', label: 'u' },
+                    { vec: vecV, color: '#10b981', label: 'v' }
+                ].forEach(item => {
+                    const px = toX(item.vec.x), py = toY(item.vec.y);
+                    ctx.fillStyle = item.color;
+                    ctx.beginPath();
+                    ctx.arc(px, py, 7, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 2.2;
+                    ctx.stroke();
+                    ctx.font = 'bold 13px Inter';
+                    ctx.fillText(item.label, px + 9, py - 9);
+                });
+
+            } else {
+                // 模式 B：二階矩陣線性變換
+                const a = parseFloat(document.getElementById('mat-a').value) || 0;
+                const b = parseFloat(document.getElementById('mat-b').value) || 0;
+                const c = parseFloat(document.getElementById('mat-c').value) || 0;
+                const d = parseFloat(document.getElementById('mat-d').value) || 0;
+
+                const det = a * d - b * c;
+                document.getElementById('stat-det').textContent = det.toFixed(2);
+                document.getElementById('stat-area-scale').textContent = `${Math.abs(det).toFixed(2)} 倍`;
+
+                // 1. 原單位正方形 (0,0)-(1,0)-(1,1)-(0,1)
+                ctx.save();
+                ctx.setLineDash([4, 4]);
+                ctx.strokeStyle = '#64748b';
+                ctx.fillStyle = 'rgba(148, 163, 184, 0.16)';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(toX(0), toY(0));
+                ctx.lineTo(toX(1), toY(0));
+                ctx.lineTo(toX(1), toY(1));
+                ctx.lineTo(toX(0), toY(1));
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+
+                // 2. 變換後的平行四邊形
+                const p1 = { x: a, y: c };
+                const p2 = { x: a + b, y: c + d };
+                const p3 = { x: b, y: d };
+
+                ctx.fillStyle = det >= 0 ? 'rgba(79, 70, 229, 0.22)' : 'rgba(225, 29, 72, 0.22)';
+                ctx.strokeStyle = det >= 0 ? '#4f46e5' : '#e11d48';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.moveTo(ox, oy);
+                ctx.lineTo(toX(p1.x), toY(p1.y));
+                ctx.lineTo(toX(p2.x), toY(p2.y));
+                ctx.lineTo(toX(p3.x), toY(p3.y));
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // 3. 變換後的基底向量 e1' (藍) 與 e2' (綠)
+                drawArrow(ctx, ox, oy, toX(p1.x), toY(p1.y), '#2563eb', 3);
+                drawArrow(ctx, ox, oy, toX(p3.x), toY(p3.y), '#10b981', 3);
+
+                ctx.font = 'bold 12px Inter';
+                ctx.fillStyle = '#1d4ed8';
+                ctx.fillText("e₁'", toX(p1.x) + 6, toY(p1.y) - 6);
+                ctx.fillStyle = '#047857';
+                ctx.fillText("e₂'", toX(p3.x) + 6, toY(p3.y) - 6);
+            }
+        }
+
+        // 使用現代統一的 Pointer Events 綁定向量端點拖曳（同時支援滑鼠、觸控筆與手機手指觸控）
+        function setupVectorPointerEvents() {
+            const canvas = document.getElementById('vectorCanvas');
+            const range = 5;
+
+            const getSnappedCoords = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const x = ((e.clientX - rect.left) / rect.width) * (2 * range) - range;
+                const y = range - ((e.clientY - rect.top) / rect.height) * (2 * range);
+                return {
+                    x: Math.max(-4, Math.min(4, Math.round(x * 2) / 2)),
+                    y: Math.max(-4, Math.min(4, Math.round(y * 2) / 2))
+                };
+            };
+
+            canvas.addEventListener('pointerdown', (e) => {
+                if (vectorSubMode !== 'proj') return;
+                const rect = canvas.getBoundingClientRect();
+                const rawX = ((e.clientX - rect.left) / rect.width) * (2 * range) - range;
+                const rawY = range - ((e.clientY - rect.top) / rect.height) * (2 * range);
+
+                const distU = Math.hypot(rawX - vecU.x, rawY - vecU.y);
+                const distV = Math.hypot(rawX - vecV.x, rawY - vecV.y);
+
+                if (distU <= 1.1 || distV <= 1.1) {
+                    draggingTarget = (distU <= distV) ? 'u' : 'v';
+                    canvas.setPointerCapture(e.pointerId); // 鎖定指標追蹤，滑出邊界也不斷線
+                    e.preventDefault();
+                }
+            });
+
+            canvas.addEventListener('pointermove', (e) => {
+                if (!draggingTarget || vectorSubMode !== 'proj') return;
+                const pt = getSnappedCoords(e);
+                if (draggingTarget === 'u') {
+                    vecU = pt;
+                    document.getElementById('slider-ux').value = pt.x;
+                    document.getElementById('slider-uy').value = pt.y;
+                } else {
+                    vecV = pt;
+                    document.getElementById('slider-vx').value = pt.x;
+                    document.getElementById('slider-vy').value = pt.y;
+                }
+                drawVectorScene();
+            });
+
+            const stopDrag = (e) => {
+                if (draggingTarget) {
+                    try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+                    draggingTarget = null;
+                }
+            };
+            canvas.addEventListener('pointerup', stopDrag);
+            canvas.addEventListener('pointercancel', stopDrag);
+        }
+
+
+        /* ==================================================
+         * 4. 模組三：【數 A 觀念錯題快篩本】
+         *    包含：前端 Canvas 圖片自動壓縮 + localStorage + JSON 匯出匯入
+         * ================================================== */
+        const STORAGE_KEY = 'math_a_lab_web_cards_v2';
+        let currentStatusFilter = 'all';
+        let pendingCompressedImage = ''; // 暫存目前表單壓縮後的 Base64 圖片字串
+
+        const defaultCards = [
+            {
+                id: 'demo-trig-1',
+                tag: '#三角函數',
+                question: '把 y = sin(2x) 的圖形「向左平移 π/3」後，新函數方程式是 y = sin(2x + π/3) 嗎？',
+                tip: '大陷阱！把 x 換成 (x + π/3) 代入 y = sin(2x)，應該得到 y = sin( 2(x + π/3) ) = sin(2x + 2π/3) 才對！反過來，y = sin(2x + π/3) 其實只向左移了 π/6！',
+                image: '',
+                status: 'review'
+            },
+            {
+                id: 'demo-vec-2',
+                tag: '#平面向量',
+                question: '求向量 u 在向量 v 上的「正射影」與「正射影長」時，兩者公式分母有什麼極易算錯的差別？',
+                tip: '「正射影長」是純量 |u·v| / |v|（分母是一次方）；但「正射影向量」是 ((u·v) / |v|²) · v，因為後面乘了長度為 |v| 的向量 v，所以分母是 |v| 的平方！',
+                image: '',
+                status: 'review'
+            }
+        ];
+
+        function loadCards() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultCards));
+                    return [...defaultCards];
+                }
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : [...defaultCards];
+            } catch (err) {
+                return [...defaultCards];
+            }
+        }
+
+        function saveCards(cards) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+                return true;
+            } catch (err) {
+                showToast('瀏覽器儲存空間已滿！請先匯出 JSON 備份並刪除部分舊圖片卡', '⚠️');
+                return false;
+            }
+        }
+
+        function toggleAddForm() {
+            document.getElementById('add-card-form').classList.toggle('hidden');
+        }
+
+        // 前端 Canvas 圖片自動縮小與 JPEG 壓縮（將手機幾 MB 的相片壓縮至約 30~60KB，保護 localStorage 不爆掉）
+        function handleImageUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = function () {
+                    const MAX_WIDTH = 640;
+                    const MAX_HEIGHT = 480;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > MAX_WIDTH) {
+                        height = Math.round((height * MAX_WIDTH) / width);
+                        width = MAX_WIDTH;
+                    }
+                    if (height > MAX_HEIGHT) {
+                        width = Math.round((width * MAX_HEIGHT) / height);
+                        height = MAX_HEIGHT;
+                    }
+
+                    const offCanvas = document.createElement('canvas');
+                    offCanvas.width = width;
+                    offCanvas.height = height;
+                    const ctx = offCanvas.getContext('2d');
+                    // 填上白底，避免透明 PNG 轉 JPEG 變黑底
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, width, height);
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    // 以 0.72 畫質輸出輕量化 JPEG Base64
+                    pendingCompressedImage = offCanvas.toDataURL('image/jpeg', 0.72);
+                    const approxKB = Math.round((pendingCompressedImage.length * 3) / 4 / 1024);
+
+                    document.getElementById('img-preview').src = pendingCompressedImage;
+                    document.getElementById('img-size-info').textContent = `已自動壓縮至約 ${approxKB} KB（節省本機空間）`;
+                    document.getElementById('img-preview-wrap').classList.remove('hidden');
+                    document.getElementById('btn-clear-img').classList.remove('hidden');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearImagePreview() {
+            pendingCompressedImage = '';
+            document.getElementById('input-image').value = '';
+            document.getElementById('img-preview-wrap').classList.add('hidden');
+            document.getElementById('btn-clear-img').classList.add('hidden');
+        }
+
+        function handleAddCard(e) {
+            e.preventDefault();
+            const tag = document.getElementById('input-tag').value;
+            const question = document.getElementById('input-question').value.trim();
+            const tip = document.getElementById('input-tip').value.trim();
+            if (!question || !tip) return;
+
+            const cards = loadCards();
+            cards.unshift({
+                id: 'card-' + Date.now(),
+                tag,
+                question,
+                tip,
+                image: pendingCompressedImage,
+                status: 'review'
+            });
+
+            if (saveCards(cards)) {
+                document.getElementById('input-question').value = '';
+                document.getElementById('input-tip').value = '';
+                clearImagePreview();
+                document.getElementById('add-card-form').classList.add('hidden');
+                renderCards();
+                showToast('成功新增一張數 A 錯題卡！', '🎉');
+            }
+        }
+
+        function toggleCardStatus(id, event) {
+            event.stopPropagation();
+            const cards = loadCards().map(c => {
+                if (c.id === id) {
+                    return { ...c, status: c.status === 'mastered' ? 'review' : 'mastered' };
+                }
+                return c;
+            });
+            saveCards(cards);
+            renderCards();
+        }
+
+        function deleteCard(id, event) {
+            event.stopPropagation();
+            const cards = loadCards().filter(c => c.id !== id);
+            saveCards(cards);
+            renderCards();
+            showToast('已刪除該張錯題卡', '🗑️');
+        }
+
+        function setStatusFilter(filterType) {
+            currentStatusFilter = filterType;
+            ['all', 'review', 'mastered'].forEach(f => {
+                const btn = document.getElementById(`filter-${f}`);
+                btn.className = (f === filterType)
+                    ? 'px-3.5 py-1.5 text-xs font-bold rounded-xl bg-slate-900 text-white shrink-0 transition'
+                    : 'px-3.5 py-1.5 text-xs font-bold rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0 transition';
+            });
+            renderCards();
+        }
+
+        // 跨裝置備份：匯出 JSON 檔案下載到手機或電腦
+        function exportCardsJSON() {
+            const cards = loadCards();
+            const payload = {
+                app: '數 A 隨身實驗室',
+                exportedAt: new Date().toISOString(),
+                cards
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const dateStr = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = `math_a_cards_backup_${dateStr}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`已匯出 ${cards.length} 張錯題卡備份檔！`, '⬇️');
+        }
+
+        // 跨裝置還原：匯入 JSON 備份檔並智慧合併不重複卡片
+        function importCardsJSON(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    const incoming = Array.isArray(data) ? data : (Array.isArray(data.cards) ? data.cards : null);
+                    if (!incoming) {
+                        showToast('檔案格式不符，請選擇正確的錯題 JSON 備份檔', '⚠️');
+                        return;
+                    }
+
+                    const existing = loadCards();
+                    const existingIds = new Set(existing.map(c => c.id));
+                    let addedCount = 0;
+
+                    incoming.forEach(item => {
+                        if (item && item.question && item.tip) {
+                            const safeId = item.id || ('imp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
+                            if (!existingIds.has(safeId)) {
+                                existing.unshift({
+                                    id: safeId,
+                                    tag: item.tag || '#觀念卡關',
+                                    question: String(item.question),
+                                    tip: String(item.tip),
+                                    image: item.image || '',
+                                    status: item.status === 'mastered' ? 'mastered' : 'review'
+                                });
+                                existingIds.add(safeId);
+                                addedCount++;
+                            }
+                        }
+                    });
+
+                    if (saveCards(existing)) {
+                        renderCards();
+                        showToast(`匯入完成！共新增合併 ${addedCount} 張錯題卡`, '⬆️');
+                    }
+                } catch (err) {
+                    showToast('讀取 JSON 失敗，請確認檔案未損毀', '⚠️');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function renderCards() {
+            const allCards = loadCards();
+            const tagFilter = document.getElementById('tag-filter-select').value;
+
+            document.getElementById('count-all').textContent = allCards.length;
+            document.getElementById('count-review').textContent = allCards.filter(c => c.status === 'review').length;
+            document.getElementById('count-mastered').textContent = allCards.filter(c => c.status === 'mastered').length;
+
+            const filtered = allCards.filter(c => {
+                const matchStatus = (currentStatusFilter === 'all') || (c.status === currentStatusFilter);
+                const matchTag = (tagFilter === 'ALL') || (c.tag === tagFilter);
+                return matchStatus && matchTag;
+            });
+
+            const container = document.getElementById('cards-container');
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full bg-white rounded-3xl p-10 text-center border border-dashed border-slate-300 text-slate-400 text-xs space-y-1">
+                        <div class="text-2xl mb-1">📭</div>
+                        <div class="font-bold text-slate-600">目前篩選條件下沒有錯題卡</div>
+                        <div>可切換上方標籤，或點選右上角「＋ 新增錯題卡」建立你的專屬考前題庫！</div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(card => {
+                const isMastered = card.status === 'mastered';
+                const statusBadge = isMastered
+                    ? '<span class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">已搞懂 ✅</span>'
+                    : '<span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">待複習 🔄</span>';
+
+                const hasImg = Boolean(card.image);
+                const cardHeightClass = hasImg ? 'min-h-[265px]' : 'min-h-[195px]';
+                const imgHtml = hasImg
+                    ? `<div class="mt-2.5 h-28 w-full rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
+                           <img src="${card.image}" alt="錯題附圖" class="w-full h-full object-contain">
+                       </div>`
+                    : '';
+
+                return `
+                <div onclick="this.classList.toggle('flipped')" class="perspective-1000 cursor-pointer select-none">
+                    <div class="flip-card-inner relative w-full ${cardHeightClass}">
+                        <!-- 正面：題目與附圖 -->
+                        <div class="flip-card-front absolute inset-0 bg-white rounded-3xl p-4 sm:p-5 shadow-sm hover:shadow-md border border-slate-200/90 flex flex-col justify-between transition-shadow">
+                            <div>
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-[11px] font-bold text-blue-700 bg-blue-50 border border-blue-100 px-2.5 py-0.5 rounded-lg">${escapeHtml(card.tag)}</span>
+                                    ${statusBadge}
+                                </div>
+                                <p class="text-xs sm:text-sm font-semibold text-slate-800 leading-relaxed line-clamp-3">${escapeHtml(card.question)}</p>
+                                ${imgHtml}
+                            </div>
+                            <div class="flex items-center justify-between pt-2.5 border-t border-slate-100 text-[11px] text-slate-400">
+                                <span>👆 點擊翻面看詳解與避坑筆記</span>
+                                <button onclick="deleteCard('${card.id}', event)" class="text-slate-400 hover:text-rose-600 font-medium px-2 py-0.5 rounded-lg hover:bg-rose-50 transition">刪除</button>
+                            </div>
+                        </div>
+
+                        <!-- 背面：詳解與狀態標記按鈕 -->
+                        <div class="flip-card-back absolute inset-0 bg-slate-900 text-white rounded-3xl p-4 sm:p-5 shadow-lg flex flex-col justify-between border border-slate-800">
+                            <div class="overflow-y-auto no-scrollbar pr-1">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs font-bold text-amber-300">💡 一句話避坑心得／詳解</span>
+                                    <span class="text-[10px] text-slate-400">再點一下翻回題目</span>
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-100 leading-relaxed">${escapeHtml(card.tip)}</p>
+                            </div>
+                            <div class="pt-3 border-t border-slate-800">
+                                <button onclick="toggleCardStatus('${card.id}', event)" class="w-full py-2 rounded-xl text-xs font-bold transition ${isMastered ? 'bg-slate-700 text-slate-200 hover:bg-slate-600' : 'bg-emerald-500 text-slate-950 hover:bg-emerald-400'}">
+                                    ${isMastered ? '↺ 移回「待複習」清單' : '✅ 我搞懂了！標記完成'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        /* --------------------------------------------------
+         * 5. 視窗啟動與響應式縮放重繪監聽
+         * -------------------------------------------------- */
+        window.onload = function () {
+            updateTrig();
+            setupVectorPointerEvents();
+            renderCards();
+        };
+
+        window.addEventListener('resize', () => {
+            if (currentTab === 'trig') updateTrig();
+            if (currentTab === 'vector') drawVectorScene();
+        });
+    </script>
+</body>
+</html>
